@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Code — ターミナルで動くAIコーディングエージェント</title>
+<style>
+  :root{
+    --bg:#0d0c0b;
+    --bg2:#161310;
+    --card:#1c1814;
+    --line:#2c2620;
+    --text:#f5f0e8;
+    --muted:#a39a8c;
+    --brand:#d97757;
+    --brand2:#e89a7d;
+    --radius:16px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Segoe UI",sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+  a{color:inherit;text-decoration:none}
+
+  /* nav */
+  nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);
+    background:rgba(13,12,11,.7);border-bottom:1px solid var(--line)}
+  .nav-in{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
+  .logo .dot{width:12px;height:12px;border-radius:50%;background:var(--brand);
+    box-shadow:0 0 16px var(--brand)}
+  .nav-links{display:flex;gap:28px;font-size:14px;color:var(--muted)}
+  .nav-links a:hover{color:var(--text)}
+  .btn{display:inline-block;background:var(--brand);color:#1a1106;font-weight:700;
+    padding:11px 20px;border-radius:10px;font-size:14px;transition:.2s;border:none;cursor:pointer}
+  .btn:hover{background:var(--brand2);transform:translateY(-1px)}
+  .btn-ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+  .btn-ghost:hover{border-color:var(--brand);background:transparent}
+  @media(max-width:720px){.nav-links{display:none}}
+
+  /* hero */
+  .hero{padding:96px 0 72px;text-align:center;position:relative;overflow:hidden}
+  .hero::before{content:"";position:absolute;top:-200px;left:50%;transform:translateX(-50%);
+    width:760px;height:600px;background:radial-gradient(circle,rgba(217,119,87,.22),transparent 65%);
+    filter:blur(20px);z-index:0}
+  .hero>*{position:relative;z-index:1}
+  .pill{display:inline-block;border:1px solid var(--line);background:var(--bg2);
+    color:var(--brand2);font-size:13px;padding:6px 14px;border-radius:999px;margin-bottom:28px}
+  h1{font-size:58px;line-height:1.12;font-weight:800;letter-spacing:-.02em}
+  h1 .grad{background:linear-gradient(120deg,var(--brand),var(--brand2));
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{font-size:19px;color:var(--muted);max-width:620px;margin:24px auto 36px}
+  .cta-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+  @media(max-width:720px){h1{font-size:38px}.sub{font-size:17px}}
+
+  /* terminal */
+  .term{max-width:720px;margin:56px auto 0;text-align:left;background:#0a0908;
+    border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+    box-shadow:0 24px 80px rgba(0,0,0,.5)}
+  .term-bar{display:flex;align-items:center;gap:8px;padding:13px 16px;
+    background:var(--bg2);border-bottom:1px solid var(--line)}
+  .term-bar span{width:12px;height:12px;border-radius:50%}
+  .term-bar .r{background:#ff5f56}.term-bar .y{background:#ffbd2e}.term-bar .g{background:#27c93f}
+  .term-bar small{margin-left:8px;color:var(--muted);font-size:12px}
+  .term-body{padding:22px;font-family:"SF Mono",Menlo,Consolas,monospace;
+    font-size:14px;line-height:1.9}
+  .term-body .c-prompt{color:var(--brand)}
+  .term-body .c-cmd{color:var(--text)}
+  .term-body .c-dim{color:var(--muted)}
+  .term-body .c-ok{color:#27c93f}
+
+  /* sections */
+  section{padding:88px 0}
+  .eyebrow{color:var(--brand);font-weight:700;font-size:14px;letter-spacing:.04em;text-align:center}
+  .h2{font-size:38px;font-weight:800;text-align:center;margin:10px 0 12px;letter-spacing:-.02em}
+  .lead{text-align:center;color:var(--muted);max-width:560px;margin:0 auto 56px}
+  @media(max-width:720px){.h2{font-size:28px}}
+
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  @media(max-width:880px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:30px;transition:.2s}
+  .card:hover{border-color:var(--brand);transform:translateY(-3px)}
+  .card .ico{width:46px;height:46px;border-radius:11px;background:rgba(217,119,87,.14);
+    display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:18px}
+  .card h3{font-size:19px;margin-bottom:8px}
+  .card p{color:var(--muted);font-size:15px}
+
+  /* steps */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  @media(max-width:880px){.steps{grid-template-columns:1fr}}
+  .step{background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius);padding:28px}
+  .step .num{font-size:14px;font-weight:800;color:var(--brand);margin-bottom:14px}
+  .step code{display:block;background:#0a0908;border:1px solid var(--line);border-radius:8px;
+    padding:10px 12px;font-family:"SF Mono",Menlo,monospace;font-size:13px;color:var(--brand2);margin-top:14px}
+  .step h3{font-size:18px;margin-bottom:6px}
+  .step p{color:var(--muted);font-size:14px}
+
+  /* use cases */
+  .uses{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:880px;margin:0 auto}
+  @media(max-width:720px){.uses{grid-template-columns:1fr}}
+  .use{display:flex;gap:14px;background:var(--card);border:1px solid var(--line);
+    border-radius:12px;padding:20px}
+  .use .ck{color:var(--brand);font-weight:800;flex-shrink:0}
+  .use b{display:block;margin-bottom:2px}
+  .use p{color:var(--muted);font-size:14px}
+
+  /* cta band */
+  .band{background:linear-gradient(120deg,rgba(217,119,87,.16),rgba(217,119,87,.04));
+    border:1px solid var(--line);border-radius:24px;padding:64px 32px;text-align:center;margin:0 auto}
+  .band h2{font-size:36px;font-weight:800;letter-spacing:-.02em}
+  .band p{color:var(--muted);margin:14px auto 30px;max-width:480px}
+  @media(max-width:720px){.band h2{font-size:26px}}
+
+  footer{border-top:1px solid var(--line);padding:36px 0;color:var(--muted);font-size:14px;
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-in">
+    <div class="logo"><span class="dot"></span>Claude Code</div>
+    <div class="nav-links">
+      <a href="#features">特徴</a>
+      <a href="#how">使い方</a>
+      <a href="#usecases">活用例</a>
+    </div>
+    <a class="btn" href="#start">無料で試す</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="pill">★ ターミナルで動くAIコーディングエージェント</span>
+    <h1>コードを書く相棒は、<br><span class="grad">ターミナルの中</span>にいる。</h1>
+    <p class="sub">Claude Code は、あなたのリポジトリを理解し、調べ、書き、テストまで回すAIエージェント。エディタを離れず、自然言語で指示するだけ。</p>
+    <div class="cta-row">
+      <a class="btn" href="#start">いますぐ始める</a>
+      <a class="btn btn-ghost" href="#features">できることを見る</a>
+    </div>
+
+    <div class="term">
+      <div class="term-bar"><span class="r"></span><span class="y"></span><span class="g"></span><small>~/my-project — claude</small></div>
+      <div class="term-body">
+        <div><span class="c-prompt">&gt;</span> <span class="c-cmd">ログイン機能のバグを直してテストも追加して</span></div>
+        <div class="c-dim">● 関連ファイルを調査中… auth.ts, session.ts を発見</div>
+        <div class="c-dim">● 原因を特定: トークン期限の比較が逆でした</div>
+        <div class="c-dim">● auth.ts を修正 / login.test.ts を追加</div>
+        <div><span class="c-ok">✔ テスト 12 件すべてパス</span> <span class="c-dim">— 修正完了です</span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section id="features">
+  <div class="wrap">
+    <div class="eyebrow">FEATURES</div>
+    <h2 class="h2">「指示する」だけで、ここまで動く</h2>
+    <p class="lead">単なる補完ツールではありません。コードベース全体を文脈として扱い、複数ステップの作業を自走します。</p>
+    <div class="grid">
+      <div class="card"><div class="ico">🧭</div><h3>コードベースを理解</h3><p>プロジェクト全体を読み、どこを直すべきかを自分で探索。説明しなくても文脈を掴みます。</p></div>
+      <div class="card"><div class="ico">⚡</div><h3>マルチステップ実行</h3><p>調査 → 編集 → テスト → 修正をひと続きで。あなたは結果を確認するだけ。</p></div>
+      <div class="card"><div class="ico">🔌</div><h3>ツールと連携</h3><p>Git・テスト・ビルド・MCP連携。コマンドを実行し、エラーを読み、自分で直します。</p></div>
+      <div class="card"><div class="ico">🛡️</div><h3>許可制で安全</h3><p>ファイル変更やコマンド実行は確認を挟めます。勝手に暴走させない設計。</p></div>
+      <div class="card"><div class="ico">💬</div><h3>自然言語で指示</h3><p>専用構文は不要。「これを直して」「ここリファクタして」と話すだけ。</p></div>
+      <div class="card"><div class="ico">🖥️</div><h3>どこでも動く</h3><p>ターミナル・VS Code・JetBrains・Web。普段の環境にそのまま溶け込みます。</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="how" style="background:var(--bg2)">
+  <div class="wrap">
+    <div class="eyebrow">HOW IT WORKS</div>
+    <h2 class="h2">3ステップで使い始められる</h2>
+    <p class="lead">インストールして、フォルダで起動して、話しかける。それだけ。</p>
+    <div class="steps">
+      <div class="step"><div class="num">STEP 01</div><h3>インストール</h3><p>npm から一行で導入。</p><code>npm install -g @anthropic-ai/claude-code</code></div>
+      <div class="step"><div class="num">STEP 02</div><h3>プロジェクトで起動</h3><p>作業したいフォルダで実行。</p><code>cd my-project && claude</code></div>
+      <div class="step"><div class="num">STEP 03</div><h3>指示する</h3><p>やりたいことを日本語で。</p><code>&gt; READMEを書いて、テストも通して</code></div>
+    </div>
+  </div>
+</section>
+
+<section id="usecases">
+  <div class="wrap">
+    <div class="eyebrow">USE CASES</div>
+    <h2 class="h2">こんな作業を任せられる</h2>
+    <p class="lead">日々の「ちょっと面倒」を、まるごと。</p>
+    <div class="uses">
+      <div class="use"><span class="ck">✓</span><div><b>バグ修正</b><p>エラーログを渡せば、原因を探って直しテストまで。</p></div></div>
+      <div class="use"><span class="ck">✓</span><div><b>新機能の実装</b><p>仕様を伝えるだけで、複数ファイルにまたがる実装を一気に。</p></div></div>
+      <div class="use"><span class="ck">✓</span><div><b>リファクタリング</b><p>動作を変えずに構造を整理。テストで安全を担保。</p></div></div>
+      <div class="use"><span class="ck">✓</span><div><b>コードの理解</b><p>「この関数なに？」初見のコードベースも案内役に。</p></div></div>
+      <div class="use"><span class="ck">✓</span><div><b>テスト作成</b><p>カバレッジの薄い箇所にテストを追加。</p></div></div>
+      <div class="use"><span class="ck">✓</span><div><b>定型作業の自動化</b><p>移行・一括置換・雑務をスクリプト化して実行。</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="start">
+  <div class="wrap">
+    <div class="band">
+      <h2>今日から、相棒を雇おう。</h2>
+      <p>クレジットカード不要。ターミナルを開いて、最初の一言を投げるところから。</p>
+      <div class="cta-row">
+        <a class="btn" href="https://www.claude.com/product/claude-code" target="_blank">無料で始める</a>
+        <a class="btn btn-ghost" href="https://docs.claude.com/claude-code" target="_blank">ドキュメントを見る</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="wrap">
+  <div class="logo"><span class="dot"></span>Claude Code</div>
+  <div>© 2026 — Anthropic の AI コーディングエージェント</div>
+</footer>
+
+</body>
+</html>
