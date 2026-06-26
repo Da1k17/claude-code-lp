@@ -12,8 +12,8 @@
     --line:#2c2620;
     --text:#f5f0e8;
     --muted:#a39a8c;
-    --brand:#d97757;
-    --brand2:#e89a7d;
+    --brand:#3b82f6;
+    --brand2:#60a5fa;
     --radius:16px;
   }
   *{margin:0;padding:0;box-sizing:border-box}
@@ -35,22 +35,22 @@
     box-shadow:0 0 16px var(--brand)}
   .nav-links{display:flex;gap:28px;font-size:14px;color:var(--muted)}
   .nav-links a:hover{color:var(--text)}
-  .btn{display:inline-block;background:var(--brand);color:#1a1106;font-weight:700;
+  .btn{display:inline-block;background:var(--brand);color:#ffffff;font-weight:700;
     padding:15px 32px;border-radius:12px;font-size:16px;transition:.25s;border:none;cursor:pointer;
-    box-shadow:0 0 24px rgba(217,119,87,.45),0 4px 16px rgba(0,0,0,.3);
+    box-shadow:0 0 24px rgba(59,130,246,.45),0 4px 16px rgba(0,0,0,.3);
     letter-spacing:.01em}
   .btn:hover{background:var(--brand2);transform:translateY(-3px);
-    box-shadow:0 0 40px rgba(217,119,87,.7),0 8px 28px rgba(0,0,0,.4)}
+    box-shadow:0 0 40px rgba(59,130,246,.7),0 8px 28px rgba(0,0,0,.4)}
   .btn-ghost{background:transparent;color:var(--text);border:1.5px solid rgba(255,255,255,.18);
     padding:15px 32px;font-size:16px}
   .btn-ghost:hover{border-color:var(--brand);color:var(--brand2);
-    background:rgba(217,119,87,.08);transform:translateY(-3px)}
+    background:rgba(59,130,246,.08);transform:translateY(-3px)}
   @media(max-width:720px){.nav-links{display:none}}
 
   /* hero */
   .hero{padding:96px 0 72px;text-align:center;position:relative;overflow:hidden}
   .hero::before{content:"";position:absolute;top:-200px;left:50%;transform:translateX(-50%);
-    width:760px;height:600px;background:radial-gradient(circle,rgba(217,119,87,.22),transparent 65%);
+    width:760px;height:600px;background:radial-gradient(circle,rgba(59,130,246,.22),transparent 65%);
     filter:blur(20px);z-index:0}
   .hero>*{position:relative;z-index:1}
   .pill{display:inline-block;border:1px solid var(--line);background:var(--bg2);
@@ -90,7 +90,7 @@
   .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
     padding:30px;transition:.2s}
   .card:hover{border-color:var(--brand);transform:translateY(-3px)}
-  .card .ico{width:46px;height:46px;border-radius:11px;background:rgba(217,119,87,.14);
+  .card .ico{width:46px;height:46px;border-radius:11px;background:rgba(59,130,246,.14);
     display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:18px}
   .card h3{font-size:19px;margin-bottom:8px}
   .card p{color:var(--muted);font-size:15px}
@@ -115,7 +115,7 @@
   .use p{color:var(--muted);font-size:14px}
 
   /* cta band */
-  .band{background:linear-gradient(120deg,rgba(217,119,87,.16),rgba(217,119,87,.04));
+  .band{background:linear-gradient(120deg,rgba(59,130,246,.16),rgba(59,130,246,.04));
     border:1px solid var(--line);border-radius:24px;padding:64px 32px;text-align:center;margin:0 auto}
   .band h2{font-size:36px;font-weight:800;letter-spacing:-.02em}
   .band p{color:var(--muted);margin:14px auto 30px;max-width:480px}
